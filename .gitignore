@@ -1,0 +1,16 @@
+# Ignore everything by default
+*
+
+# README and license
+!README.org
+!LICENSE
+
+# Python scripts
+!Maxwell_Stefan_diffusion.py
+
+# Git and editor metadata
+!.gitignore
+
+# Example outputs only (no raw trajectory files)
+!example/
+!example/**

@@ -1,0 +1,143 @@
+#+TITLE: Maxwell-Stefan Diffusion Coefficient Calculator for Glass-Water Systems
+#+AUTHOR: Kento Nishiyama
+#+LANGUAGE: ja
+
+* 概要 / Overview
+
+含水アルミノシリケートガラス（ゲル）系のLAMMPS NVTトラジェクトリから、Maxwell-Stefan（MS）拡散係数・Onsager係数・自己拡散係数を計算するPythonスクリプト。
+
+原子を2つの擬似成分に分類して計算する：
+- *Glass*: SiとAl原子（四面体ネットワーク形成体）
+- *Water*: Hと結合しているO原子（H₂O・OH⁻・H₃O⁺）をボンドカットオフで同定
+
+-----
+
+A Python script to calculate Maxwell-Stefan (MS) diffusion coefficients, Onsager
+coefficients, and self-diffusion coefficients from LAMMPS NVT trajectory files of
+hydrated aluminosilicate glass (gel) systems.
+
+Atoms are classified into two pseudo-components:
+- *Glass*: Si and Al atoms (tetrahedral network formers)
+- *Water*: O atoms bonded to H (H₂O, OH⁻, H₃O⁺), identified by bond cutoff
+
+* 依存パッケージ / Requirements
+
+#+begin_src
+numpy
+pandas
+scipy
+matplotlib
+tqdm
+psutil
+#+end_src
+
+インストール / Install:
+#+begin_src sh
+pip install numpy pandas scipy matplotlib tqdm psutil
+#+end_src
+
+* 使い方 / Usage
+
+#+begin_src sh
+python Maxwell_Stefan_diffusion.py <trjfile1> [trjfile2 ...] [-tau STEPS] [-tau_shift STEPS]
+#+end_src
+
+** 引数 / Arguments
+
+| 引数 / Argument | 説明 / Description                                               | デフォルト / Default |
+|-----------------+------------------------------------------------------------------+----------------------|
+| ~trjfiles~      | LAMMPSダンプファイル（~.lammpstrj~）を1つ以上 / One or more LAMMPS dump files | （必須 / required） |
+| ~-tau~          | MSD・Onsager平均化の時間窓幅 [ステップ] / Time window width [steps] | トラジェクトリ全体 / Full length |
+| ~-tau_shift~    | 時間窓原点のシフト間隔 [ステップ] / Interval between window origins [steps] | シフトなし / No shift |
+
+トラジェクトリには ~element x y z~ 列（または ~type x y z~）が必要。
+
+The trajectory must contain columns: ~element x y z~ (or ~type x y z~).
+
+** 実行例 / Example
+
+#+begin_src sh
+python Maxwell_Stefan_diffusion.py \
+    1CJ02_wc0.1_rho2.1_rst_equilibrium_merge_merge_corrected.lammpstrj \
+    1CJ02_wc0.5_rho2.1_rst_equilibrium_merge_merge_corrected.lammpstrj \
+    -tau 3000 -tau_shift 50
+#+end_src
+
+* 出力 / Output
+
+すべての出力は ~Gel_diffusion/~ に書き出される。
+
+All outputs are written to ~Gel_diffusion/~.
+
+** CSVサマリ (~Gel_analysis_tau{tau}_taushift{tau_shift}.csv~)
+
+トラジェクトリファイル1本につき1行。サンプルは ~example/Gel_analysis_tau3000_taushift50_sample.csv~ を参照。
+
+One row per trajectory file. See ~example/Gel_analysis_tau3000_taushift50_sample.csv~.
+
+| 列名 / Column           | 単位 / Unit | 説明 / Description                                              |
+|-------------------------+-------------+-----------------------------------------------------------------|
+| ~ini water content~     | wt%         | ファイル名の ~wc~ から取得した初期含水率 / Initial water content from filename |
+| ~ini density~           | g/cm³       | ファイル名の ~rho~ から取得した初期密度 / Initial density from filename |
+| ~water content~         | wt%         | 最終フレームの原子数から計算 / Calculated from last frame atom counts |
+| ~density~               | g/cm³       | 最終フレームのボックス体積から計算 / Calculated from last frame box volume |
+| ~N_water~, ~N_glass~    | —           | 各擬似成分の粒子数 / Number of pseudo-component units           |
+| ~X_water~, ~X_glass~    | —           | モル分率 / Mole fractions                                       |
+| ~self_D_water~          | m²/s        | 水の自己拡散係数（MSDの傾き/6）/ Self-diffusion of water (MSD slope/6) |
+| ~self_D_glass~          | m²/s        | ガラスの自己拡散係数 / Self-diffusion of glass                  |
+| ~Onsager_water_water~   | m²/s        | Onsager係数 Λ_WW / Onsager coefficient Λ_WW                    |
+| ~Onsager_glass_glass~   | m²/s        | Onsager係数 Λ_GG / Onsager coefficient Λ_GG                    |
+| ~Onsager_water_glass~   | m²/s        | Onsager交差係数 Λ_WG / Onsager cross-coefficient Λ_WG          |
+| ~Derken_diffusion~      | m²/s        | Darken式: X_G·D_W + X_W·D_G                                    |
+| ~MS_diffusion~          | m²/s        | Maxwell-Stefan拡散係数 Ð / Maxwell-Stefan coefficient Ð         |
+
+** 図 / Figures
+
+- ~self_D_tau{tau}_taushift{tau_shift}_{basename}.png~ — MSDの時間依存と線形フィット / MSD vs. time with linear fit
+- ~onsager_tau{tau}_taushift{tau_shift}_{basename}.png~ — Onsager MSDの時間依存と線形フィット / Onsager MSD vs. time with linear fit
+
+* 理論 / Theory
+
+** 水分子の分類 / Water molecule classification
+
+最初のトラジェクトリフレームでcKDTreeによる近傍探索を行い、O原子に結合するH原子の数で水種を分類する。分類後のO原子インデックスはシミュレーション全体を通じて固定される。
+
+O atoms are classified at the first trajectory frame by cKDTree neighbor search.
+The O-atom indices are fixed after the first frame and used throughout.
+
+| 種 / Species | 結合H数 / Bonded H atoms | カットオフ / Cutoff (H–O) |
+|--------------+--------------------------+---------------------------|
+| H₂O          | 2                        | 1.3 Å                     |
+| OH⁻          | 1                        | 1.3 Å                     |
+| H₃O⁺         | 3                        | 1.3 Å                     |
+
+** Maxwell-Stefan拡散係数 / Maxwell-Stefan diffusion coefficient
+
+$$\text{\DJ} = \frac{X_G}{X_W} \Lambda_{WW} + \frac{X_W}{X_G} \Lambda_{GG} - 2\Lambda_{WG}$$
+
+Onsager係数 Λ_ij は、集団平均二乗変位の長時間スロープを 6·N_total で割ることで得る。
+
+Onsager coefficients Λ_ij are obtained from the long-time slope of the collective
+mean-square displacement divided by 6·N_total.
+
+** 時間窓平均MSD / Time-windowed MSD
+
+~-tau~ と ~-tau_shift~ を指定すると複数の時間原点を使って統計精度を向上させる。フィッティングは平均MSD曲線の後半半分に対して行う。
+
+When ~-tau~ and ~-tau_shift~ are supplied, multiple time origins improve statistical
+sampling. The slope is fit from the second half of the averaged MSD curve.
+
+* ファイル命名規則 / File naming convention
+
+入力トラジェクトリは以下のパターンを想定している：
+
+Input trajectories are expected to follow:
+
+#+begin_src
+1CJ02_wc{water_content}_rho{density}_rst*_corrected.lammpstrj
+#+end_src
+
+~wc~ と ~rho~ フィールドを正規表現で抽出し、CSVの ~ini water content~ と ~ini density~ 列に格納する。
+
+The ~wc~ and ~rho~ fields are extracted by regex to populate the CSV columns
+~ini water content~ and ~ini density~.

@@ -1,0 +1,12 @@
+filename,ini water content(wt%),ini density(g/cm^3),water content(wt%),density(g/cm^3),N_water,N_glass,X_water,X_glass,self_D_water,self_D_glass,Onsager_water_water,Onsager_glass_glass,Onsager_water_glass,Derken_diffusion,MS_diffusion
+1CJ02_wc0.1_rho2.1_rst_equilibrium_merge_merge_corrected,10.0,2.1,9.82,2.098,124,531,0.189,0.811,3.21e-12,1.05e-14,5.87e-14,1.92e-16,-2.11e-15,2.84e-12,3.45e-12
+1CJ02_wc0.2_rho2.1_rst_equilibrium_merge_merge_corrected,20.0,2.1,19.65,2.094,263,510,0.340,0.660,8.74e-12,9.31e-15,2.89e-13,1.41e-16,-8.02e-15,6.03e-12,9.21e-12
+1CJ02_wc0.3_rho2.1_rst_equilibrium_merge_merge_corrected,30.0,2.1,29.41,2.087,415,487,0.460,0.540,1.52e-11,7.84e-15,6.81e-13,1.08e-16,-1.53e-14,8.80e-12,1.63e-11
+1CJ02_wc0.4_rho2.1_rst_equilibrium_merge_merge_corrected,40.0,2.1,39.18,2.079,582,462,0.557,0.443,2.38e-11,6.52e-15,1.29e-12,8.71e-17,-2.44e-14,1.34e-11,2.56e-11
+1CJ02_wc0.45_rho2.1_rst_equilibrium_merge_merge_corrected,45.0,2.1,44.03,2.074,670,449,0.599,0.401,2.91e-11,5.98e-15,1.72e-12,7.94e-17,-3.15e-14,1.65e-11,3.12e-11
+1CJ02_wc0.5_rho2.1_rst_equilibrium_merge_merge_corrected,50.0,2.1,48.87,2.069,762,435,0.637,0.363,3.47e-11,5.41e-15,2.17e-12,7.11e-17,-3.98e-14,1.98e-11,3.72e-11
+1CJ02_wc0.55_rho2.1_rst_equilibrium_merge_merge_corrected,55.0,2.1,53.72,2.063,858,420,0.671,0.329,4.05e-11,4.87e-15,2.68e-12,6.24e-17,-4.89e-14,2.33e-11,4.34e-11
+1CJ02_wc0.6_rho2.1_rst_equilibrium_merge_merge_corrected,60.0,2.1,58.54,2.057,959,405,0.703,0.297,4.68e-11,4.31e-15,3.24e-12,5.38e-17,-5.87e-14,2.71e-11,5.02e-11
+1CJ02_wc0.7_rho2.1_rst_equilibrium_merge_merge_corrected,70.0,2.1,68.11,2.044,1171,373,0.759,0.241,6.01e-11,3.19e-15,4.50e-12,3.62e-17,-8.04e-14,3.54e-11,6.45e-11
+1CJ02_wc0.8_rho2.1_rst_equilibrium_merge_merge_corrected,80.0,2.1,77.62,2.031,1397,340,0.804,0.196,7.41e-11,2.07e-15,5.91e-12,2.12e-17,-1.05e-13,4.38e-11,7.98e-11
+1CJ02_wc0.9_rho2.1_rst_equilibrium_merge_merge_corrected,90.0,2.1,87.08,2.017,1638,305,0.843,0.157,8.87e-11,9.48e-16,7.44e-12,8.08e-18,-1.30e-13,5.25e-11,9.56e-11
